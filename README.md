@@ -1,2 +1,2 @@
 # RestAPI-MiniCurso
-Mini curso sobre APIs Rest
+Mini curso sobre conceitos e fundamentos de APIs REST

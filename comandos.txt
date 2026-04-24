@@ -1,0 +1,71 @@
+Comandos:
+pip install fastapi
+pip install uvicorn
+uvicorn main:app --reload
+
+Chamada dos endpoints
+POST (criar)
+curl -X POST -H "Content-Type: application/json" "http://127.0.0.1:8000/items?item=laranja"
+
+GET (buscar/id_item)
+curl -X GET -H "Content-Type: application/json" "http://127.0.0.1:8000/items/0"
+
+Essa chamada será para os itens de 0 a limite (parametro que passamos) ?queryParam
+GET (Buscar)
+curl -X GET -H "Content-Type: application/json" "http://127.0.0.1:8000/items?limite=3"
+
+PUT (ATUALIZAR)
+curl -X PUT -H "Content-Type: application/json" "http://127.0.0.1:8000/items/0?new_item=caju"
+
+DELETE
+curl -X DELETE -H "Content-Type: application/json" "http://127.0.0.1:8000/items/0"
+
+
+CODIGO:
+
+from fastapi import FastAPI, HTTPException
+
+app = FastAPI()
+
+items = []
+
+
+@app.get("/")
+def root():
+    return {"Hello": "World"} #É a nossa rota padrão
+
+@app.post("/items")
+def create_item(item: str):
+    items.append(item)
+    return item
+
+@app.get("/items/{item_id}")
+def get_item(item_id: int) -> str:
+    if item_id < len(items):
+        return items[item_id]
+    else:
+        raise HTTPException(status_code=404, detail="Item nao encontrado") 
+
+@app.get("/items")
+def list_items(limite: int = 5): #Utilizará 5 por padrão caso o limite não seja informado
+    if len(items) > 0:
+        return items[0:limite]
+    else:
+        raise HTTPException(status_code=404, detail="Item nao encontrado") 
+
+@app.put("/items/{item_id}")
+def update_item(item_id: int, new_item: str):
+    if item_id < len(items):
+        items[item_id] = new_item
+        return {"msg": "Item atualizado", "items": items}
+    else:
+        raise HTTPException(status_code=404, detail="Item nao encontrado") 
+
+
+@app.delete("/items/{item_id}")
+def update_item(item_id: int):
+    if item_id < len(items):
+        removed_item = items.pop(item_id)
+        return {"msg": "Item removido", "item": removed_item}
+    else:
+        raise HTTPException(status_code=404, detail="Item nao encontrado") 
